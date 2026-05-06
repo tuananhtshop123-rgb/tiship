@@ -1,0 +1,180 @@
+-- [[ TI SHIP - AURA SCRIPT (OCEAN THEME) ]]
+-- Đã gỡ bỏ hệ thống Key, tối ưu hóa giao diện và giải mã toàn bộ logic.
+
+-- 1. TÌM VỊ TRÍ ĐẶT GUI (Hỗ trợ Executor tốt nhất)
+local ParentGui = nil
+local success = pcall(function()
+    ParentGui = game:GetService("CoreGui")
+end)
+if not success or not ParentGui then
+    ParentGui = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+-- Xóa GUI cũ nếu đã tồn tại để tránh trùng lặp
+if ParentGui:FindFirstChild("TiShip_Ocean") then
+    ParentGui.TiShip_Ocean:Destroy()
+end
+
+-- 2. TẠO GIAO DIỆN CHỦ ĐỀ BIỂN (OCEAN UI)
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local UICorner = Instance.new("UICorner")
+local UIStroke = Instance.new("UIStroke")
+local Title = Instance.new("TextLabel")
+local Container = Instance.new("Frame")
+local UIListLayout = Instance.new("UIListLayout")
+
+ScreenGui.Name = "TiShip_Ocean"
+ScreenGui.Parent = ParentGui
+ScreenGui.ResetOnSpawn = false
+
+-- Khung chính (Màu xanh biển sâu)
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 25, 47) 
+MainFrame.Position = UDim2.new(0.5, -125, 0.4, 0)
+MainFrame.Size = UDim2.new(0, 250, 0, 210)
+MainFrame.Active = true
+MainFrame.Draggable = true -- Hỗ trợ kéo thả thả tự do
+
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = MainFrame
+
+-- Viền phát sáng màu Xanh Cyan
+UIStroke.Parent = MainFrame
+UIStroke.Color = Color3.fromRGB(0, 180, 216)
+UIStroke.Thickness = 2.5
+
+-- Tiêu đề "🌊 Ti Ship"
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(17, 34, 64)
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "🌊 Ti Ship 🌊"
+Title.TextColor3 = Color3.fromRGB(226, 232, 240)
+Title.TextSize = 20
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 12)
+TitleCorner.Parent = Title
+
+-- Làm phẳng góc dưới của Tiêu đề để nối liền với khung
+local TitleBlock = Instance.new("Frame")
+TitleBlock.Parent = Title
+TitleBlock.BackgroundColor3 = Color3.fromRGB(17, 34, 64)
+TitleBlock.BorderSizePixel = 0
+TitleBlock.Position = UDim2.new(0, 0, 0.8, 0)
+TitleBlock.Size = UDim2.new(1, 0, 0.2, 0)
+
+-- Khu vực chứa Toggles
+Container.Name = "Container"
+Container.Parent = MainFrame
+Container.BackgroundTransparency = 1
+Container.Position = UDim2.new(0, 15, 0, 60)
+Container.Size = UDim2.new(1, -30, 1, -70)
+
+UIListLayout.Parent = Container
+UIListLayout.Padding = UDim.new(0, 15)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- Hàm tạo nút Toggle thẩm mỹ
+local function CreateToggle(name, callback)
+    local ToggleFrame = Instance.new("Frame")
+    local Label = Instance.new("TextLabel")
+    local Button = Instance.new("TextButton")
+    local ButtonCorner = Instance.new("UICorner")
+
+    ToggleFrame.Name = name
+    ToggleFrame.Parent = Container
+    ToggleFrame.BackgroundTransparency = 1
+    ToggleFrame.Size = UDim2.new(1, 0, 0, 40)
+
+    Label.Parent = ToggleFrame
+    Label.BackgroundTransparency = 1
+    Label.Size = UDim2.new(0.65, 0, 1, 0)
+    Label.Font = Enum.Font.GothamSemibold
+    Label.Text = name
+    Label.TextColor3 = Color3.fromRGB(226, 232, 240)
+    Label.TextSize = 15
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+
+    Button.Parent = ToggleFrame
+    Button.BackgroundColor3 = Color3.fromRGB(74, 85, 104) -- Xám biển (Khi Tắt)
+    Button.Position = UDim2.new(0.7, 0, 0.1, 0)
+    Button.Size = UDim2.new(0, 65, 0, 30)
+    Button.Text = "OFF"
+    Button.Font = Enum.Font.GothamBold
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Button.TextSize = 14
+    Button.AutoButtonColor = false
+
+    ButtonCorner.CornerRadius = UDim.new(0, 15)
+    ButtonCorner.Parent = Button
+
+    local toggled = false
+    Button.MouseButton1Click:Connect(function()
+        toggled = not toggled
+        if toggled then
+            -- Chuyển sang Xanh Đại Dương khi Bật
+            Button.BackgroundColor3 = Color3.fromRGB(0, 180, 216) 
+            Button.Text = "ON"
+        else
+            Button.BackgroundColor3 = Color3.fromRGB(74, 85, 104)
+            Button.Text = "OFF"
+        end
+        callback(toggled)
+    end)
+end
+
+-- 3. LOGIC XỬ LÝ SỰ KIỆN GAME (Đã giải mã từ base64 cũ)
+local rs = game:GetService("ReplicatedStorage")
+local events = rs:WaitForChild("Events")
+local farmEvent = events:WaitForChild("Farm")
+local energyEvent = events:WaitForChild("Energy")
+local rebirthEvent = events:WaitForChild("Rebirth")
+
+_G.AutoFarm = false
+_G.AutoRebirth = false
+
+-- Chức năng Auto Farm (Gộp chung Farm Aura & Energy)
+CreateToggle("Auto Farm", function(state)
+    _G.AutoFarm = state
+    if state then
+        task.spawn(function()
+            while _G.AutoFarm do
+                pcall(function()
+                    farmEvent:FireServer()
+                    energyEvent:FireServer()
+                end)
+                task.wait(0.1) -- Tốc độ nhấp nhanh
+            end
+        end)
+    end
+end)
+
+-- Chức năng Auto Rebirth liên tục
+CreateToggle("Auto Rebirth", function(state)
+    _G.AutoRebirth = state
+    if state then
+        task.spawn(function()
+            while _G.AutoRebirth do
+                pcall(function()
+                    -- Dùng InvokeServer để gửi yêu cầu rebirth lên máy chủ
+                    rebirthEvent:InvokeServer()
+                end)
+                task.wait(1.5) -- Gửi liên tục mỗi 1.5 giây, tự động Rebirth ngay khi vừa đủ điều kiện
+            end
+        end)
+    end
+end)
+
+-- Nhãn chân trang nhỏ
+local Footer = Instance.new("TextLabel")
+Footer.Parent = Container
+Footer.BackgroundTransparency = 1
+Footer.Size = UDim2.new(1, 0, 0, 20)
+Footer.Font = Enum.Font.Gotham
+Footer.Text = "Welcome to the sea"
+Footer.TextColor3 = Color3.fromRGB(148, 163, 184)
+Footer.TextSize = 12
